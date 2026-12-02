@@ -34,6 +34,9 @@ public class game {
     public int width = 1280, height = 720;
     public int groupGap = 850;
     public String crashReason;
+    public static  int fine = 100;
+    private static int balance = 0; // Сколько денег в данный момент
+    public int fines;
 
     public int speedLimit, signLimit;
     public int signX = 592, signSize = 96; // Знак по центру дороги
@@ -41,6 +44,7 @@ public class game {
     public boolean signVisible, signPassed;
     public double limitTime;
     public boolean cancelSign;
+    public boolean fineChecked;
 
     game() {
         try {
@@ -65,6 +69,7 @@ public class game {
         pers.y = 550;
         speed = 80;
         distance = 0;
+        fines = 0;
         angle = 0;
         sideSpeed = 0;
         roadY = 0;
@@ -85,6 +90,7 @@ public class game {
         signPassed = false;
         limitTime = 0;
         cancelSign = false;
+        fineChecked = false;
         releaseKeys();
         newGroup(pers2, pers3, pers4, -160);
         newGroup(pers5, pers6, pers7, -160 - groupGap);
@@ -168,7 +174,9 @@ public class game {
 
         double wantedY = 550 - Math.abs(angle) * 1.2;
         pers.y += (wantedY - pers.y) * Math.min(1, 5 * dt);   // смещение машины вверх при повороте
+        int metersBefore = (int) distance;
         distance += speed / 3.6 * dt;
+        balance += (int) distance - metersBefore;
 
         carsInGroup = 1;
         if (distance >= 250) carsInGroup = 2;
@@ -211,6 +219,15 @@ public class game {
     public void updateSigns(double dt) {
         if (speedLimit > 0 && !cancelSign) {
             limitTime += dt;
+            // Проверяем скорость один раз через 2 секунды после знака
+            if (limitTime >= 2 && !fineChecked) {
+                fineChecked = true;
+                if (speed > speedLimit + 5) {
+                    int finePaid = Math.min(fine, balance);
+                    balance -= finePaid;
+                    fines += finePaid;
+                }
+            }
             // Через 5 секунд после проезда появляется знак отмены
             if (limitTime >= 5 && (!signVisible || signPassed)) showSign(true);
         }
@@ -236,6 +253,7 @@ public class game {
                 else {
                     speedLimit = signLimit;
                     limitTime = 0;
+                    fineChecked = false;
                 }
                 signPassed = true;
             }
@@ -310,16 +328,21 @@ public class game {
         g.setColor(Color.WHITE);
         g.setFont(new Font("Arial", Font.BOLD, 24));
         g.drawString("Скорость: " + (int) speed + " км/ч", 25, 40);
-        g.drawString("Расстояние: " + (int) distance + " м", 350, 40);
-        g.drawString("Обгоны: " + overtakes, 760, 40);
+        g.drawString("Расстояние: " + (int) distance + " м", 335, 40);
+        g.drawString("Обгоны: " + overtakes, 650, 40);
+        g.drawString("Деньги: " + balance, 900, 40);
         g.setFont(new Font("Arial", Font.PLAIN, 18));
         g.drawString("Машин в группе: " + carsInGroup, 25, 78);
-        if (speedLimit == 0) g.drawString("Ограничение: нет", 350, 78);
-        else g.drawString("Ограничение: " + speedLimit + " км/ч", 350, 78);
+        if (speedLimit == 0) g.drawString("Ограничение: нет", 335, 78);
+        else g.drawString("Ограничение: " + speedLimit + " км/ч", 335, 78);
         if (speedExceeded()) {
             g.setColor(new Color(255, 100, 100));
             g.setFont(new Font("Arial", Font.BOLD, 18));
-            g.drawString("Превышение скорости!", 720, 78);
+            g.drawString("Превышение скорости!", 650, 78);
+        }
+        if (fines > 0) {
+            g.setColor(new Color(255, 100, 100));
+            g.drawString("Штрафы: " + fines, 900, 78);
         }
         if (slideTime > 0 && Math.abs(sideSpeed) > 30) {
             g.setColor(new Color(185, 255, 90));
@@ -365,6 +388,7 @@ public class game {
         g.drawString(crashReason, 425, 280);
         g.drawString("Расстояние: " + (int) distance + " м", 425, 325);
         g.drawString("Обгоны: " + overtakes, 425, 360);
+        g.drawString("За заезд: " + ((int) distance - fines) + " кр.   Баланс: " + balance + " кр.", 425, 390);
         g.drawImage(restartImage, 448, 405, null);
         g.drawImage(mainMenuImage, 448, 480, null);
     }
