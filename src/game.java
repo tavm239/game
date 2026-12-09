@@ -46,6 +46,16 @@ public class game {
     public boolean cancelSign;
     public boolean fineChecked;
 
+    public static int getBalance() {
+        return balance;
+    }
+
+    public static boolean pay(int price) {
+        if (price <= 0 || balance < price) return false;
+        balance -= price;
+        return true;
+    }
+
     game() {
         try {
             fon = ImageIO.read(new File("src/fon.png"));
@@ -155,7 +165,13 @@ public class game {
         else if (speed < 80) speed = Math.min(80, speed + 12 * dt);
         else if (speed > 80) speed = Math.max(80, speed - 8 * dt);
         if (speed < 0) speed = 0;
-        if (speed > 200) speed = 200;
+        if (garage2.selectedCar == 2) {
+            if (speed > 250) speed = 250;
+        }
+        else {
+            if (speed > 200) speed = 200;
+        }
+
 
         int turn = 0;
         if (left && !right) turn = -1;

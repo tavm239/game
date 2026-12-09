@@ -50,6 +50,10 @@ public class menu extends JFrame {
                 new control2();
                 dispose();
             }
+            else if (onButton(button3.image, button3.x, button3.y, e)) {
+                new garage2();
+                dispose();
+            }
         }
 
         @Override

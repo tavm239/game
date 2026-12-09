@@ -14,7 +14,7 @@ public class character {
         y = 550;
         isVisible = true;
         try {
-            image = ImageIO.read(new File("src/car.png"));
+            image = ImageIO.read(new File(garage2.carFile(garage2.getSelectedCar())));
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
