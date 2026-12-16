@@ -22,6 +22,8 @@ public class menu extends JFrame {
             g.setFont(new Font("Arial", Font.BOLD, 42));
             g.drawString("НА ГРАНИ", 65, 135);
             g.drawString("СЦЕПЛЕНИЯ", 65, 190);
+            g.setFont(new Font("Arial", Font.BOLD, 24));
+            g.drawString("Рекорд: " + progress.record + " м", 65, 245);
             g.drawImage(button1.image, button1.x, button1.y, this);
             g.drawImage(button2.image, button2.x, button2.y, this);
             g.drawImage(button3.image, button3.x, button3.y, this);

@@ -131,6 +131,7 @@ public class test2 extends JFrame {
     @Override
     public void dispose() {
         if (timer != null) timer.stop();
+        if (race != null) progress.updateRecord((int) race.distance);
         super.dispose();
     }
 

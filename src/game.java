@@ -160,17 +160,14 @@ public class game {
 
 
 
+        int maxSpeed = 200;
+        if (garage2.getSelectedCar() == 2) maxSpeed = 250;
         if (brake) speed -= 60 * dt;
         else if (gas) speed += 30 * dt;
         else if (speed < 80) speed = Math.min(80, speed + 12 * dt);
         else if (speed > 80) speed = Math.max(80, speed - 8 * dt);
         if (speed < 0) speed = 0;
-        if (garage2.selectedCar == 2) {
-            if (speed > 250) speed = 250;
-        }
-        else {
-            if (speed > 200) speed = 200;
-        }
+        if (speed > maxSpeed) speed = maxSpeed;
 
 
         int turn = 0;
@@ -313,6 +310,7 @@ public class game {
         finished = true;
         crashReason = reason;
         releaseKeys();
+        progress.updateRecord((int) distance);
     }
 
     public void draw(Graphics2D original) {
